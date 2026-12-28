@@ -1,0 +1,56 @@
+#!/bin/bash
+#SBATCH -J Peluche
+#SBATCH --mem=300gb
+#SBATCH --nodes=1
+#SBATCH --ntasks=90
+#SBATCH --time=48:00:00
+#SBATCH --error=error/peluche-ex.e%j
+#SBATCH --output=log/peluche-ex.o%j
+
+### Global vars
+
+module load apptainer
+
+cd /proj/parkerlab/users/all-ref-aphids
+
+base="/proj/parkerlab/users/all-ref-aphids"
+container="/proj/parkerlab/users/envs/apptainer/singularity_containers/phyluce_1.7.3.sif"
+probes="/proj/parkerlab/users/all-ref-aphids/hymenoptera-v2-PRINCIPAL-bait-set.fasta"
+threads=50
+gn="/proj/parkerlab/users/all-ref-aphids/genomes/"
+
+### Recycled parser script
+genomes=$( ls -lhst *fasta |  awk '{ print $NF }' | grep -v "\+" | grep -v "aphid" | grep -v "bait-set" | sort  )
+scaff=$( sed 's/$/\\/g' <<< $genomes  | sed 's/ //g' | tr -d '\n' | sed 's/\\/ /g' | sed 's/.fasta//g' )
+### ^^^^^^
+
+cd /work/users/j/o/jotorr/roar/prot-tree/OrthoFinder/
+
+ort=$( ls -lhst | head -n 2 | tail  -n 1 | awk '{ print $NF }' )
+
+cd ${ort}
+
+loca=$( pwd )
+
+#recent=$( ls -lhst | awk '{ print $NF }' | head -n 1 )
+
+cd MultipleSequenceAlignments/
+
+source /users/j/o/jotorr/enviro/mamba/micro/etc/profile.d/micromamba.sh
+
+micromamba activate  raxml-ng
+#raxml-ng \
+#        --msa ${loca}/MultipleSequenceAlignments/SpeciesTreeAlignment.fa \
+#        --moose \
+#        --data-type AA \
+#        --threads 90 \
+#        --force perf_threads
+
+raxml-ng \
+        --all \
+        --msa ${loca}/MultipleSequenceAlignments/SpeciesTreeAlignment.fa \
+        --tree ${loca}/Species_Tree/SpeciesTree_rooted.txt \
+        --model Q.PLANT+FC+I+R5 \
+        --bs-trees 500 \
+        --threads 90 \
+        --force perf_threads
