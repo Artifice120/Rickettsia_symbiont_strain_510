@@ -1,0 +1,23 @@
+#!/bin/bash
+#SBATCH -J BLAST
+#SBATCH --mem=200gb
+#SBATCH --nodes=1
+#SBATCH --ntasks=80
+#SBATCH --time=24:00:00
+#SBATCH --error=error/blast.e%j
+#SBATCH --output=log/blast.o%j
+
+source /users/j/o/jotorr/enviro/mamba/micro/etc/profile.d/micromamba.sh
+
+micromamba activate blaster
+
+cd  /work/users/j/o/jotorr
+
+blastn -db /users/j/o/jotorr/database/blastdb/nt \
+       -query /proj/parkerlab/users/jotorr/rick/01_rundir/03.ctg_graph/extract.fasta \
+       -outfmt "6 qseqid staxids bitscore std stitle" \
+       -max_target_seqs 10 \
+       -max_hsps 1 \
+       -evalue 1e-25 \
+       -num_threads 48 \
+       -out /proj/parkerlab/users/jotorr/rick/01_rundir/03.ctg_graph/extract.blast
