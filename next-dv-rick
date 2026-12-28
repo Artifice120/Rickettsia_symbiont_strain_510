@@ -1,0 +1,16 @@
+#!/bin/bash
+#SBATCH -J NDV-assemble
+#SBATCH --mem=150gb
+#SBATCH --nodes=1
+#SBATCH --ntasks=50
+#SBATCH --time=24:00:00
+#SBATCH --error=error/cover.e%j
+#SBATCH --output=log/cover.o%j
+
+source /users/j/o/jotorr/enviro/mamba/micro/etc/profile.d/micromamba.sh
+
+micromamba activate nextdenovo
+
+cd /proj/parkerlab/users/jotorr/rick/
+
+nextDenovo run.cfg
